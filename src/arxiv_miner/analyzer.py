@@ -14,13 +14,12 @@ STOPWORDS = {
 
 def papers_to_dataframe(papers: list[dict[str, Any]]) -> pd.DataFrame:
     if not papers:
-        return pd.DataFrame(columns=["id", "title", "summary", "published", "authors", "author_count"])
+        return pd.DataFrame(columns=["id", "title", "summary", "published", "authors", "author_count", "citation_count"])
     df = pd.DataFrame(papers)
     df["published"] = pd.to_datetime(df["published"])
     return df
 
 def filter_by_year(df: pd.DataFrame, start_year: int) -> pd.DataFrame:
-    """指定された年以降の論文のみを抽出する独自フィルタ機能"""
     if df.empty or "published" not in df.columns:
         return df
     return df[df["published"].dt.year >= start_year].reset_index(drop=True)
@@ -50,8 +49,15 @@ def get_top_authors(df: pd.DataFrame, top_n: int = 10) -> pd.DataFrame:
     counts = Counter(all_authors).most_common(top_n)
     return pd.DataFrame(counts, columns=["author", "paper_count"])
 
+def get_top_cited_papers(df: pd.DataFrame, top_n: int = 5) -> pd.DataFrame:
+    """被引用数（学術的インパクト）が高い順に上位論文を抽出する"""
+    if df.empty or "citation_count" not in df.columns:
+        return pd.DataFrame(columns=["title", "published", "citation_count"])
+    
+    sorted_df = df.sort_values(by="citation_count", ascending=False)
+    return sorted_df[["title", "published", "citation_count"]].head(top_n)
+
 def save_keyword_chart(keywords_df: pd.DataFrame, output_path: str = "keywords.pdf") -> None:
-    """上位キーワードを棒グラフ化してPDF/PNG保存する独自のビジュアル機能"""
     if keywords_df.empty:
         return
     plt.figure(figsize=(7, 4))

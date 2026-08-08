@@ -2,7 +2,9 @@ import pytest
 from arxiv_miner.api import parse_atom_feed
 from arxiv_miner.analyzer import (
     extract_top_keywords,
+    filter_by_year,
     get_top_authors,
+    get_top_cited_papers,
     papers_to_dataframe,
 )
 
@@ -41,3 +43,18 @@ def test_analyzer_functions() -> None:
 
     authors = get_top_authors(df, top_n=2)
     assert authors.iloc[0]["author"] == "Alice Smith"
+
+def test_filter_by_year() -> None:
+    papers = parse_atom_feed(MOCK_XML)
+    df = papers_to_dataframe(papers)
+    filtered_df = filter_by_year(df, 2026)
+    assert len(filtered_df) == 2
+
+def test_get_top_cited_papers() -> None:
+    papers = parse_atom_feed(MOCK_XML)
+    papers[0]["citation_count"] = 15
+    papers[1]["citation_count"] = 100
+    df = papers_to_dataframe(papers)
+    
+    top_cited = get_top_cited_papers(df, top_n=1)
+    assert top_cited.iloc[0]["citation_count"] == 100

@@ -5,6 +5,7 @@ from arxiv_miner.analyzer import (
     extract_top_keywords,
     filter_by_year,
     get_top_authors,
+    get_top_cited_papers,
     papers_to_dataframe,
     save_keyword_chart,
 )
@@ -19,7 +20,7 @@ def main() -> None:
 
     args = parser.parse_args()
 
-    print(f"Fetching {args.num} papers for query: '{args.query}'...")
+    print(f"Fetching {args.num} papers for query: '{args.query}' (including citation counts)...")
     try:
         papers = fetch_arxiv_papers(args.query, max_results=args.num)
     except Exception as e:
@@ -39,6 +40,10 @@ def main() -> None:
     authors_df = get_top_authors(df, top_n=5)
     print("\n--- Top Authors ---")
     print(authors_df.to_string(index=False))
+
+    cited_df = get_top_cited_papers(df, top_n=5)
+    print("\n--- Top Cited Papers (Impact) ---")
+    print(cited_df.to_string(index=False))
 
     if args.output:
         df.to_csv(args.output, index=False)
