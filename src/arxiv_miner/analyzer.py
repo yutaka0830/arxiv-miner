@@ -1,6 +1,7 @@
 import re
 from collections import Counter
 from typing import Any
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
@@ -17,6 +18,12 @@ def papers_to_dataframe(papers: list[dict[str, Any]]) -> pd.DataFrame:
     df = pd.DataFrame(papers)
     df["published"] = pd.to_datetime(df["published"])
     return df
+
+def filter_by_year(df: pd.DataFrame, start_year: int) -> pd.DataFrame:
+    """指定された年以降の論文のみを抽出する独自フィルタ機能"""
+    if df.empty or "published" not in df.columns:
+        return df
+    return df[df["published"].dt.year >= start_year].reset_index(drop=True)
 
 def extract_top_keywords(df: pd.DataFrame, top_n: int = 10) -> pd.DataFrame:
     if df.empty:
@@ -42,3 +49,15 @@ def get_top_authors(df: pd.DataFrame, top_n: int = 10) -> pd.DataFrame:
     all_authors = [author for author_list in df["authors"] for author in author_list]
     counts = Counter(all_authors).most_common(top_n)
     return pd.DataFrame(counts, columns=["author", "paper_count"])
+
+def save_keyword_chart(keywords_df: pd.DataFrame, output_path: str = "keywords.pdf") -> None:
+    """上位キーワードを棒グラフ化してPDF/PNG保存する独自のビジュアル機能"""
+    if keywords_df.empty:
+        return
+    plt.figure(figsize=(7, 4))
+    plt.barh(keywords_df["keyword"][::-1], keywords_df["count"][::-1], color="#2b5c8f")
+    plt.xlabel("Frequency Count")
+    plt.title("Top Keywords Analysis")
+    plt.tight_layout()
+    plt.savefig(output_path, format="pdf" if output_path.endswith(".pdf") else "png")
+    plt.close()
