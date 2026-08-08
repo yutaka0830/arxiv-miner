@@ -1,0 +1,26 @@
+[project]
+name = "arxiv-miner"
+version = "0.1.0"
+description = "A lightweight CLI tool to mine research trends from arXiv"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "matplotlib>=3.10.0",
+    "numpy>=2.2.0",
+    "pandas>=2.2.0",
+    "requests>=2.32.0",
+]
+
+[project.scripts]
+arxiv-miner = "arxiv_miner.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.15.0",
+    "pytest>=8.3.0",
+    "pandas-stubs>=2.2.0",
+]
